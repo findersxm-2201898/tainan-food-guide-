@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8edcf">
+<meta name="description" content="路境行旅台南西門館小鹿森林美食導覽，精選台南在地美食、甜點與飲品。">
+<title>跟著小鹿吃台南｜路境行旅台南西門館</title>
+<style>
+:root{--ink:#51351e;--brown:#86552d;--gold:#d99a43;--cream:#fff8e9;--paper:#fffdf7;--green:#58724a}
+*{box-sizing:border-box}body{margin:0;background:#f7efdc;color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.65}
+a{color:inherit}.wrap{max-width:1100px;margin:auto;padding:0 16px}
+.hero{position:relative;min-height:360px;background:linear-gradient(0deg,rgba(54,37,20,.58),rgba(54,37,20,.02)),url("assets/deer-forest-cover.png") center 40%/cover no-repeat;display:flex;align-items:end}
+.hero-inner{width:100%;padding:32px 20px;color:#fff;text-align:center;text-shadow:0 2px 8px #49331f}
+.brand{font-size:.9rem;letter-spacing:.18em;font-weight:700}.hero h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.15;margin:8px 0}.hero p{margin:8px 0 0;font-weight:600}
+.intro{margin:22px auto 18px;text-align:center}.intro h2{margin:0;color:#77502d;font-size:1.4rem}.intro p{margin:5px 0;color:#7b6a54}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:18px 0 22px}
+#search{flex:1;min-width:220px;max-width:420px;border:1px solid #dfc99d;border-radius:999px;padding:12px 18px;font:inherit;background:#fffdf7;color:var(--ink)}
+.filters{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.filters button{border:1px solid #d8bd8d;border-radius:999px;background:#fffaf0;color:#6d4a29;padding:9px 14px;font:inherit;cursor:pointer}
+.filters button.active{background:#80542e;color:white;border-color:#80542e}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:34px}
+.card{background:var(--paper);border:1px solid #e5d3ac;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(93,65,31,.07)}
+.card-top{height:9px;background:linear-gradient(90deg,#d99a43,#f1d39a,#8eaa75)}
+.card-body{padding:16px}.tag{display:inline-block;font-size:.78rem;color:#6b512f;background:#f7e9c9;border-radius:999px;padding:3px 10px}
+.card h3{font-size:1.15rem;margin:9px 0 3px;line-height:1.35}.desc{margin:0 0 8px;color:#826b4e;font-size:.92rem}.address{font-size:.9rem;color:#5f513f;min-height:48px;margin:8px 0 12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions a{text-decoration:none;font-size:.88rem;font-weight:700;border-radius:10px;padding:9px 12px;display:inline-flex;align-items:center;gap:5px}
+.map{background:#55754b;color:white}.photo{background:#f3e4c3;color:#654321}
+.notice{background:#fffaf0;border:1px dashed #d5b77d;border-radius:16px;padding:16px;margin:0 auto 24px;color:#6f5a3c}
+footer{text-align:center;background:#e9dfc8;padding:24px 16px;color:#6b573d;font-size:.88rem}
+footer strong{font-size:1rem;color:#62452a}.small{font-size:.78rem;color:#8a795f}
+.empty{display:none;text-align:center;padding:30px;color:#806d51}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:300px}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.card-body{padding:15px}.hero{min-height:280px}.address{min-height:0}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-inner"><div class="brand">ROADERS HOTEL TAINAN · 路境行旅台南西門館</div><h1>跟著小鹿吃台南</h1><p>小鹿森林美食散步指南</p></div></header>
+<main class="wrap">
+<section class="intro"><h2>從旅館出發，慢慢吃遍府城</h2><p>精選 21 間在地小吃、甜點與飲品，點選按鈕可開啟 Google Maps 店家頁面，查看導航、評論與公開照片。</p></section>
+<div class="toolbar"><input id="search" type="search" placeholder="搜尋店名、品項或地址…" aria-label="搜尋店家"><div class="filters" id="filters"></div></div>
+<section class="grid" id="shops" aria-live="polite"></section>
+<div class="empty" id="empty">找不到符合的店家，試試其他關鍵字吧！</div>
+<div class="notice"><strong>小提醒：</strong>店家營業時間、地址與分店資訊可能調整，出發前請以 Google Maps 店家頁面為準。點選「地圖照片與資訊」會開啟 Google Maps 店家頁面，再查看其中的公開照片與最新評論。</div>
+</main>
+<footer><strong>路境行旅台南西門館</strong><br>Roaders Hotel Tainan · 小鹿森林美食散步提案<br><span class="small">店家資訊依公開網頁整理；照片由 Google Maps 店家頁面提供瀏覽入口。本導覽非店家官方網站。</span></footer>
+<script src="supabase-config.js"></script>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+let shops = [{"name": "阿鳳浮水虱目魚羹", "category": "在地小吃", "address": "台南市中西區保安路59號", "description": "虱目魚羹", "maps": "https://www.google.com/maps/search/?api=1&query=%E9%98%BF%E9%B3%B3%E6%B5%AE%E6%B0%B4%E8%99%B1%E7%9B%AE%E9%AD%9A%E7%BE%B9%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E9%98%BF%E9%B3%B3%E6%B5%AE%E6%B0%B4%E8%99%B1%E7%9B%AE%E9%AD%9A%E7%BE%B9%20%E5%8F%B0%E5%8D%97/", "source": "turn444756search1"}, {"name": "集品蝦仁飯", "category": "在地小吃", "address": "台南市中西區海安路一段107號", "description": "蝦仁飯", "maps": "https://www.google.com/maps/search/?api=1&query=%E9%9B%86%E5%93%81%E8%9D%A6%E4%BB%81%E9%A3%AF%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E9%9B%86%E5%93%81%E8%9D%A6%E4%BB%81%E9%A3%AF%20%E5%8F%B0%E5%8D%97/", "source": "turn633156search2"}, {"name": "矮仔成蝦仁飯", "category": "在地小吃", "address": "台南市中西區海安路一段66號", "description": "蝦仁飯", "maps": "https://www.google.com/maps/search/?api=1&query=%E7%9F%AE%E4%BB%94%E6%88%90%E8%9D%A6%E4%BB%81%E9%A3%AF%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E7%9F%AE%E4%BB%94%E6%88%90%E8%9D%A6%E4%BB%81%E9%A3%AF%20%E5%8F%B0%E5%8D%97/", "source": "turn633156search6"}, {"name": "八寶彬圓仔惠", "category": "甜點冰品", "address": "台南市中西區國華街二段99號", "description": "八寶冰、圓仔", "maps": "https://www.google.com/maps/search/?api=1&query=%E5%85%AB%E5%AF%B6%E5%BD%AC%E5%9C%93%E4%BB%94%E6%83%A0%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E5%85%AB%E5%AF%B6%E5%BD%AC%E5%9C%93%E4%BB%94%E6%83%A0%20%E5%8F%B0%E5%8D%97/", "source": "turn444756search2"}, {"name": "阿明豬心冬粉", "category": "在地小吃", "address": "台南市中西區保安路72號", "description": "豬心冬粉", "maps": "https://www.google.com/maps/search/?api=1&query=%E9%98%BF%E6%98%8E%E8%B1%AC%E5%BF%83%E5%86%AC%E7%B2%89%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E9%98%BF%E6%98%8E%E8%B1%AC%E5%BF%83%E5%86%AC%E7%B2%89%20%E5%8F%B0%E5%8D%97/", "source": "turn444756search3"}, {"name": "鄭記蔥肉餅", "category": "在地小吃", "address": "台南市中西區西門路一段769號", "description": "蔥肉餅", "maps": "https://www.google.com/maps/search/?api=1&query=%E9%84%AD%E8%A8%98%E8%94%A5%E8%82%89%E9%A4%85%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E9%84%AD%E8%A8%98%E8%94%A5%E8%82%89%E9%A4%85%20%E5%8F%B0%E5%8D%97/", "source": ""}, {"name": "包成羊肉", "category": "在地小吃", "address": "地址請以地圖最新店家頁面確認", "description": "羊肉湯", "maps": "https://www.google.com/maps/search/?api=1&query=%E5%8C%85%E6%88%90%E7%BE%8A%E8%82%89%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E5%8C%85%E6%88%90%E7%BE%8A%E8%82%89%20%E5%8F%B0%E5%8D%97/", "source": ""}, {"name": "福記肉圓", "category": "在地小吃", "address": "台南市中西區府前路一段215號", "description": "肉圓", "maps": "https://www.google.com/maps/search/?api=1&query=%E7%A6%8F%E8%A8%98%E8%82%89%E5%9C%93%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E7%A6%8F%E8%A8%98%E8%82%89%E5%9C%93%20%E5%8F%B0%E5%8D%97/", "source": ""}, {"name": "小豪洲沙茶爐", "category": "正餐鍋物", "address": "台南市中西區中山路111號（中山店）", "description": "沙茶爐", "maps": "https://www.google.com/maps/search/?api=1&query=%E5%B0%8F%E8%B1%AA%E6%B4%B2%E6%B2%99%E8%8C%B6%E7%88%90%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E5%B0%8F%E8%B1%AA%E6%B4%B2%E6%B2%99%E8%8C%B6%E7%88%90%20%E5%8F%B0%E5%8D%97/", "source": ""}, {"name": "名東蛋糕", "category": "甜點冰品", "address": "台南市中西區民生路二段95號", "description": "現烤蛋糕", "maps": "https://www.google.com/maps/search/?api=1&query=%E5%90%8D%E6%9D%B1%E8%9B%8B%E7%B3%95%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E5%90%8D%E6%9D%B1%E8%9B%8B%E7%B3%95%20%E5%8F%B0%E5%8D%97/", "source": ""}, {"name": "Chun純薏仁", "category": "甜點冰品", "address": "台南市中西區友愛街115巷7號", "description": "薏仁甜品", "maps": "https://www.google.com/maps/search/?api=1&query=Chun%E7%B4%94%E8%96%8F%E4%BB%81%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/Chun%E7%B4%94%E8%96%8F%E4%BB%81%20%E5%8F%B0%E5%8D%97/", "source": "turn633156search1"}, {"name": "甜又鮮", "category": "飲品茶飲", "address": "台南市中西區府前路一段367號", "description": "特色調飲", "maps": "https://www.google.com/maps/search/?api=1&query=%E7%94%9C%E5%8F%88%E9%AE%AE%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E7%94%9C%E5%8F%88%E9%AE%AE%20%E5%8F%B0%E5%8D%97/", "source": "turn633156search1"}, {"name": "藥師的私房紅茶", "category": "飲品茶飲", "address": "台南市中西區府前路一段373號", "description": "紅茶、奶茶", "maps": "https://www.google.com/maps/search/?api=1&query=%E8%97%A5%E5%B8%AB%E7%9A%84%E7%A7%81%E6%88%BF%E7%B4%85%E8%8C%B6%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E8%97%A5%E5%B8%AB%E7%9A%84%E7%A7%81%E6%88%BF%E7%B4%85%E8%8C%B6%20%E5%8F%B0%E5%8D%97/", "source": "turn633156search1"}, {"name": "宣福居", "category": "飲品茶飲", "address": "台南市中西區民生路二段125號", "description": "紅茶、鮮奶茶", "maps": "https://www.google.com/maps/search/?api=1&query=%E5%AE%A3%E7%A6%8F%E5%B1%85%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E5%AE%A3%E7%A6%8F%E5%B1%85%20%E5%8F%B0%E5%8D%97/", "source": "turn633156search1"}, {"name": "品佳菊花茶", "category": "飲品茶飲", "address": "台南市中西區大勇街12號", "description": "菊花茶、冬瓜茶", "maps": "https://www.google.com/maps/search/?api=1&query=%E5%93%81%E4%BD%B3%E8%8F%8A%E8%8A%B1%E8%8C%B6%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E5%93%81%E4%BD%B3%E8%8F%8A%E8%8A%B1%E8%8C%B6%20%E5%8F%B0%E5%8D%97/", "source": "turn633156search5"}, {"name": "小西腳青草茶", "category": "飲品茶飲", "address": "地址請以地圖最新店家頁面確認", "description": "青草茶", "maps": "https://www.google.com/maps/search/?api=1&query=%E5%B0%8F%E8%A5%BF%E8%85%B3%E9%9D%92%E8%8D%89%E8%8C%B6%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E5%B0%8F%E8%A5%BF%E8%85%B3%E9%9D%92%E8%8D%89%E8%8C%B6%20%E5%8F%B0%E5%8D%97/", "source": ""}, {"name": "豆奶宗", "category": "飲品茶飲", "address": "地址請以地圖最新店家頁面確認", "description": "豆奶、早餐飲品", "maps": "https://www.google.com/maps/search/?api=1&query=%E8%B1%86%E5%A5%B6%E5%AE%97%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E8%B1%86%E5%A5%B6%E5%AE%97%20%E5%8F%B0%E5%8D%97/", "source": ""}, {"name": "六千泓佐牛肉湯", "category": "在地小吃", "address": "台南市中西區海安路一段63號", "description": "牛肉湯", "maps": "https://www.google.com/maps/search/?api=1&query=%E5%85%AD%E5%8D%83%E6%B3%93%E4%BD%90%E7%89%9B%E8%82%89%E6%B9%AF%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E5%85%AD%E5%8D%83%E6%B3%93%E4%BD%90%E7%89%9B%E8%82%89%E6%B9%AF%20%E5%8F%B0%E5%8D%97/", "source": "turn633156search3"}, {"name": "醇涎坊古早味鍋燒意麵", "category": "在地小吃", "address": "台南市中西區保安路53號", "description": "古早味鍋燒意麵", "maps": "https://www.google.com/maps/search/?api=1&query=%E9%86%87%E6%B6%8E%E5%9D%8A%E5%8F%A4%E6%97%A9%E5%91%B3%E9%8D%8B%E7%87%92%E6%84%8F%E9%BA%B5%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E9%86%87%E6%B6%8E%E5%9D%8A%E5%8F%A4%E6%97%A9%E5%91%B3%E9%8D%8B%E7%87%92%E6%84%8F%E9%BA%B5%20%E5%8F%B0%E5%8D%97/", "source": "turn633156search3"}, {"name": "阿龍香腸熟肉", "category": "在地小吃", "address": "台南市中西區保安路34號", "description": "香腸熟肉", "maps": "https://www.google.com/maps/search/?api=1&query=%E9%98%BF%E9%BE%8D%E9%A6%99%E8%85%B8%E7%86%9F%E8%82%89%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E9%98%BF%E9%BE%8D%E9%A6%99%E8%85%B8%E7%86%9F%E8%82%89%20%E5%8F%B0%E5%8D%97/", "source": "turn633156search4"}, {"name": "葉家小卷米粉", "category": "在地小吃", "address": "台南市中西區國華街二段142號", "description": "小卷米粉", "maps": "https://www.google.com/maps/search/?api=1&query=%E8%91%89%E5%AE%B6%E5%B0%8F%E5%8D%B7%E7%B1%B3%E7%B2%89%20%E5%8F%B0%E5%8D%97", "photos": "https://www.google.com/maps/search/%E8%91%89%E5%AE%B6%E5%B0%8F%E5%8D%B7%E7%B1%B3%E7%B2%89%20%E5%8F%B0%E5%8D%97/", "source": "turn633156search0"}];
+const initialShops = shops;
+const configured = window.SUPABASE_URL && !window.SUPABASE_URL.includes("YOUR_PROJECT_ID") && window.SUPABASE_ANON_KEY && !window.SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
+if (configured) {
+  try {
+    const sb = createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+    const { data, error } = await sb.from("shops").select("*").eq("is_published", true).order("sort_order", { ascending: true });
+    if (!error && data && data.length) shops = data.map(s => ({...s, maps: s.maps_url, photos: s.photos_url || s.maps_url}));
+  } catch (e) { console.warn("線上資料載入失敗，暫時顯示內建資料", e); }
+}
+const categories = ["全部","在地小吃","甜點冰品","飲品茶飲","正餐鍋物"];
+let current = "全部";
+const grid = document.getElementById("shops"), search = document.getElementById("search");
+const filters = document.getElementById("filters");
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+categories.forEach(c=>{const b=document.createElement("button");b.textContent=c;b.className=c==="全部"?"active":"";b.onclick=()=>{current=c;[...filters.children].forEach(x=>x.classList.toggle("active",x.textContent===c));render();};filters.appendChild(b);});
+function render(){
+ const q=search.value.trim().toLowerCase();
+ const list=shops.filter(s=>(current==="全部"||s.category===current)&&[s.name,s.address,s.description,s.category].join(" ").toLowerCase().includes(q));
+ grid.innerHTML=list.map(s=>`<article class="card"><div class="card-top"></div><div class="card-body">${s.image_url ? `<img src="${esc(s.image_url)}" alt="${esc(s.name)}" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px">` : ""}<span class="tag">${esc(s.category)}</span><h3>${esc(s.name)}</h3><p class="desc">${esc(s.description)}</p><div class="address">${esc(s.address)}</div><div class="actions"><a class="map" href="${s.maps || s.maps_url}" target="_blank" rel="noopener">📍 Google Maps 導航</a><a class="photo" href="${s.photos || s.photos_url || s.maps || s.maps_url}" target="_blank" rel="noopener">📷 地圖照片與資訊</a></div></div></article>`).join("");
+ document.getElementById("empty").style.display=list.length?"none":"block";
+}
+search.addEventListener("input",render);render();
+</script>
+</body></html>

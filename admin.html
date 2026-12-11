@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>管理後台｜路境行旅台南西門館</title>
+<style>
+:root{--ink:#51351e;--brown:#86552d;--gold:#d99a43;--paper:#fffdf7;--green:#55754b}
+*{box-sizing:border-box}body{margin:0;background:#f7efdc;color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+header{padding:28px 18px;background:linear-gradient(0deg,rgba(60,42,24,.45),rgba(60,42,24,.08)),url("assets/deer-forest-cover.png") center 38%/cover;color:white;text-align:center;text-shadow:0 2px 8px #49331f}
+header h1{margin:0;font-size:clamp(1.7rem,4vw,2.5rem)}header p{margin:4px}
+main{max-width:1000px;margin:24px auto;padding:0 15px}.panel{background:var(--paper);border:1px solid #e4d1a9;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 4px 14px #5d411f12}
+h2{margin:0 0 14px;color:#76502e}.muted{color:#88765c;font-size:.9rem}
+label{display:block;font-weight:700;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #ddc99f;border-radius:10px;background:#fffefa;font:inherit;color:var(--ink)}
+textarea{min-height:76px}button,.btn{border:0;border-radius:10px;padding:10px 15px;background:#80542e;color:white;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary,.btn.secondary{background:#eee1c5;color:#654321}button.danger{background:#a84635}button:disabled{opacity:.55;cursor:not-allowed}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hidden{display:none!important}.status{padding:10px 12px;background:#f5e9cd;border-radius:10px;margin:10px 0}.list{display:grid;gap:9px}
+.item{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #eadbbd;border-radius:12px;background:#fffaf0}.item img{width:64px;height:64px;object-fit:cover;border-radius:9px;background:#eee}.item .meta{flex:1;min-width:0}.item strong{display:block}.item small{color:#88765c}.item button{padding:7px 10px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:620px){.row{grid-template-columns:1fr}.item{align-items:flex-start}.item .actions{flex-direction:column}.item button{width:100%}}
+</style>
+</head>
+<body>
+<header><div>ROADERS HOTEL TAINAN · 路境行旅台南西門館</div><h1>小鹿森林｜美食管理後台</h1><p>僅限授權管理人員使用</p></header>
+<main>
+<section id="loginPanel" class="panel">
+<h2>管理員登入</h2><p class="muted">請使用旅館管理人員已獲授權的電子郵件與密碼。</p>
+<form id="loginForm"><label>管理員 Email</label><input id="email" type="email" autocomplete="username" required><label>密碼</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button type="submit">登入管理後台</button></div></form>
+<div id="loginStatus" class="status hidden"></div>
+</section>
+<section id="adminPanel" class="hidden">
+<div class="panel topline"><div><h2 style="margin:0">店家管理</h2><div id="who" class="muted"></div></div><button id="logout" class="secondary">登出</button></div>
+<div class="panel">
+<h2 id="formTitle">新增店家</h2>
+<form id="shopForm">
+<input type="hidden" id="shopId">
+<div class="row"><div><label>店家名稱 *</label><input id="name" required maxlength="100"></div><div><label>分類 *</label><select id="category"><option>在地小吃</option><option>甜點冰品</option><option>飲品茶飲</option><option>正餐鍋物</option></select></div></div>
+<div class="row"><div><label>地址 *</label><input id="address" required></div><div><label>招牌／簡介</label><input id="description"></div></div>
+<div class="row"><div><label>Google Maps 導航網址</label><input id="mapsUrl" type="url" placeholder="https://maps.google.com/..."></div><div><label>Google Maps 店家照片頁網址</label><input id="photosUrl" type="url" placeholder="https://maps.google.com/..."></div></div>
+<label>上傳店家照片（可選）</label><input id="photoFile" type="file" accept="image/*"><div id="currentImage" class="muted"></div>
+<div class="row"><div><label>排序（數字越小越前面）</label><input id="sortOrder" type="number" value="100"></div><div><label>是否顯示於旅客網站</label><select id="published"><option value="true">公開顯示</option><option value="false">暫不顯示</option></select></div></div>
+<div class="actions"><button type="submit">儲存店家</button><button type="button" class="secondary" id="resetForm">清空表單</button></div>
+</form><div id="formStatus" class="status hidden"></div>
+</div>
+<div class="panel"><div class="topline"><h2>目前店家</h2><span id="count" class="muted"></span></div><div id="shopList" class="list"></div></div>
+</section>
+</main>
+<script src="supabase-config.js"></script>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const loginPanel=document.getElementById("loginPanel"), adminPanel=document.getElementById("adminPanel");
+const loginStatus=document.getElementById("loginStatus"), formStatus=document.getElementById("formStatus");
+const configured=window.SUPABASE_URL&&!window.SUPABASE_URL.includes("YOUR_PROJECT_ID")&&window.SUPABASE_ANON_KEY&&!window.SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
+if(!configured){loginStatus.textContent="尚未設定 Supabase。請先依照 README_管理後台設定.txt 設定 supabase-config.js 與資料庫。";loginStatus.classList.remove("hidden");}
+const sb=configured?createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY):null;
+let rows=[];
+function msg(el,text){el.textContent=text;el.classList.remove("hidden")}
+function isAdmin(user){return user?.app_metadata?.role==="admin"}
+async function checkSession(){
+ if(!sb)return;
+ const {data:{session}}=await sb.auth.getSession();
+ if(session&&isAdmin(session.user)){showAdmin(session.user);loadRows();}
+ else if(session){await sb.auth.signOut();msg(loginStatus,"此帳號尚未取得管理員權限，請聯絡系統管理者。");}
+}
+function showAdmin(user){loginPanel.classList.add("hidden");adminPanel.classList.remove("hidden");document.getElementById("who").textContent="已登入："+user.email}
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!sb)return;
+ const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById("email").value,password:document.getElementById("password").value});
+ if(error){msg(loginStatus,"登入失敗："+error.message);return}
+ if(!isAdmin(data.user)){await sb.auth.signOut();msg(loginStatus,"此帳號沒有管理員權限。");return}
+ showAdmin(data.user);loadRows();
+});
+document.getElementById("logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
+async function loadRows(){
+ const {data,error}=await sb.from("shops").select("*").order("sort_order",{ascending:true});
+ if(error){msg(formStatus,"讀取失敗："+error.message);return}
+ rows=data||[];document.getElementById("count").textContent=`共 ${rows.length} 間`;
+ document.getElementById("shopList").innerHTML=rows.map(s=>`<div class="item"><img src="${s.image_url||"assets/deer-forest-cover.png"}" alt=""><div class="meta"><strong>${escapeHtml(s.name)}</strong><small>${escapeHtml(s.category)} · ${escapeHtml(s.address)} · ${s.is_published?"公開":"未公開"}</small></div><div class="actions"><button class="secondary" data-edit="${s.id}">編輯</button><button class="danger" data-delete="${s.id}">刪除</button></div></div>`).join("");
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editRow(b.dataset.edit));
+ document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteRow(b.dataset.delete));
+}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function editRow(id){
+ const s=rows.find(x=>x.id===id);if(!s)return;
+ document.getElementById("formTitle").textContent="編輯店家";
+ document.getElementById("shopId").value=s.id;document.getElementById("name").value=s.name;
+ document.getElementById("category").value=s.category;document.getElementById("address").value=s.address;
+ document.getElementById("description").value=s.description||"";document.getElementById("mapsUrl").value=s.maps_url||"";
+ document.getElementById("photosUrl").value=s.photos_url||"";document.getElementById("sortOrder").value=s.sort_order??100;
+ document.getElementById("published").value=String(s.is_published);document.getElementById("currentImage").textContent=s.image_url?"目前已有照片":"尚未上傳照片";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function clearForm(){document.getElementById("shopForm").reset();document.getElementById("shopId").value="";document.getElementById("sortOrder").value=100;document.getElementById("formTitle").textContent="新增店家";document.getElementById("currentImage").textContent="";}
+document.getElementById("resetForm").onclick=clearForm;
+document.getElementById("shopForm").addEventListener("submit",async e=>{
+ e.preventDefault();formStatus.classList.add("hidden");
+ const id=document.getElementById("shopId").value;
+ const record={name:document.getElementById("name").value.trim(),category:document.getElementById("category").value,address:document.getElementById("address").value.trim(),description:document.getElementById("description").value.trim(),maps_url:document.getElementById("mapsUrl").value.trim(),photos_url:document.getElementById("photosUrl").value.trim(),sort_order:Number(document.getElementById("sortOrder").value||100),is_published:document.getElementById("published").value==="true"};
+ const file=document.getElementById("photoFile").files[0];
+ if(file){
+   const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+   const path=`${crypto.randomUUID()}-${safe}`;
+   const {error:upErr}=await sb.storage.from("restaurant-photos").upload(path,file,{upsert:false});
+   if(upErr){msg(formStatus,"照片上傳失敗："+upErr.message);return}
+   const {data:{publicUrl}}=sb.storage.from("restaurant-photos").getPublicUrl(path);
+   record.image_url=publicUrl;
+ }
+ const result=id?await sb.from("shops").update(record).eq("id",id):await sb.from("shops").insert(record);
+ if(result.error){msg(formStatus,"儲存失敗："+result.error.message);return}
+ msg(formStatus,"儲存成功！旅客網站資料已更新。");clearForm();loadRows();
+});
+async function deleteRow(id){
+ const s=rows.find(x=>x.id===id);if(!s||!confirm(`確定刪除「${s.name}」？此操作無法復原。`))return;
+ const {error}=await sb.from("shops").delete().eq("id",id);
+ if(error){msg(formStatus,"刪除失敗："+error.message);return}
+ msg(formStatus,"已刪除店家。");loadRows();
+}
+checkSession();
+</script>
+</body></html>
